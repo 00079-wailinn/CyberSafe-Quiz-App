@@ -19,10 +19,21 @@ class QuizViewModel : ViewModel() {
     var score by mutableStateOf(0)
         private set
 
+    var selectedAnswerIndex by mutableStateOf<Int?>(null)
+        private set
+
+    var quizFinished by mutableStateOf(false)
+        private set
+
     val currentQuestion: Question
         get() = questions[currentQuestionIndex]
 
-    fun answerQuestion(selectedIndex: Int) {
+    fun selectAnswer(index: Int) {
+        selectedAnswerIndex = index
+    }
+
+    fun submitAnswer() {
+        val selectedIndex = selectedAnswerIndex ?: return
 
         if (selectedIndex == currentQuestion.correctAnswerIndex) {
             score++
@@ -30,15 +41,16 @@ class QuizViewModel : ViewModel() {
 
         if (currentQuestionIndex < questions.lastIndex) {
             currentQuestionIndex++
+            selectedAnswerIndex = null
+        } else {
+            quizFinished = true
         }
-    }
-
-    fun isQuizFinished(): Boolean {
-        return currentQuestionIndex == questions.lastIndex
     }
 
     fun resetQuiz() {
         currentQuestionIndex = 0
         score = 0
+        selectedAnswerIndex = null
+        quizFinished = false
     }
 }

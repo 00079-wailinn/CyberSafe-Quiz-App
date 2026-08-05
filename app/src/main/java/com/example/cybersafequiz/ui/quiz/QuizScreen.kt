@@ -1,37 +1,107 @@
 package com.example.cybersafequiz.ui.quiz
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.example.cybersafequiz.viewmodel.QuizViewModel
 
 @Composable
 fun QuizScreen(
-    onFinishQuiz: () -> Unit
+    viewModel: QuizViewModel,
+    onFinishQuiz: (Int) -> Unit
 ) {
+    val question = viewModel.currentQuestion
+    val selectedAnswer = viewModel.selectedAnswerIndex
 
     Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center
     ) {
-
         Text(
-            text = "Quiz Screen",
-            style = MaterialTheme.typography.headlineMedium
+            text = "Question ${viewModel.currentQuestionIndex + 1} of ${viewModel.questions.size}",
+            style = MaterialTheme.typography.titleMedium
         )
 
-        Button(
-            onClick = onFinishQuiz
-        ) {
-            Text("Finish Quiz")
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = question.questionText,
+            style = MaterialTheme.typography.headlineSmall
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        question.options.forEachIndexed { index, option ->
+
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 6.dp)
+                    .clickable {
+                        viewModel.selectAnswer(index)
+                    }
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = selectedAnswer == index,
+                        onClick = {
+                            viewModel.selectAnswer(index)
+                        }
+                    )
+
+                    Text(
+                        text = option,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                }
+            }
         }
 
-    }
+        Spacer(modifier = Modifier.height(24.dp))
 
+        Button(
+            onClick = {
+                viewModel.submitAnswer()
+
+                if (viewModel.quizFinished) {
+                    onFinishQuiz(viewModel.score)
+                }
+            },
+            enabled = selectedAnswer != null,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = if (
+                    viewModel.currentQuestionIndex == viewModel.questions.lastIndex
+                ) {
+                    "Finish Quiz"
+                } else {
+                    "Next Question"
+                }
+            )
+        }
+    }
 }
+
