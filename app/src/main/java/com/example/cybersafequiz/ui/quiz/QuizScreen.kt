@@ -23,7 +23,7 @@ import com.example.cybersafequiz.viewmodel.QuizViewModel
 @Composable
 fun QuizScreen(
     viewModel: QuizViewModel,
-    onFinishQuiz: (Int) -> Unit
+    onFinishQuiz: () -> Unit
 ) {
     val question = viewModel.currentQuestion
     val selectedAnswer = viewModel.selectedAnswerIndex
@@ -49,7 +49,6 @@ fun QuizScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         question.options.forEachIndexed { index, option ->
-
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -86,7 +85,7 @@ fun QuizScreen(
                 viewModel.submitAnswer()
 
                 if (viewModel.quizFinished) {
-                    onFinishQuiz(viewModel.score)
+                    onFinishQuiz()
                 }
             },
             enabled = selectedAnswer != null,
@@ -104,4 +103,3 @@ fun QuizScreen(
         }
     }
 }
-

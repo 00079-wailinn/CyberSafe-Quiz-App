@@ -8,13 +8,14 @@ import com.example.cybersafequiz.ui.home.HomeScreen
 import com.example.cybersafequiz.ui.quiz.QuizScreen
 import com.example.cybersafequiz.ui.settings.SettingsScreen
 import com.example.cybersafequiz.ui.statistics.StatisticsScreen
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cybersafequiz.viewmodel.QuizViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun AppNavigation() {
 
     val navController = rememberNavController()
+    val quizViewModel: QuizViewModel = viewModel()
 
     NavHost(
         navController = navController,
@@ -41,7 +42,7 @@ fun AppNavigation() {
 
             QuizScreen(
                 viewModel = quizViewModel,
-                onFinishQuiz = { score ->
+                onFinishQuiz = {
                     navController.navigate(Screen.Statistics.route)
                 }
             )
@@ -49,7 +50,11 @@ fun AppNavigation() {
 
         composable(Screen.Statistics.route) {
             StatisticsScreen(
+                score = quizViewModel.score,
+                totalQuestions = quizViewModel.questions.size,
                 onBackHome = {
+                    quizViewModel.resetQuiz()
+
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Home.route) {
                             inclusive = true
