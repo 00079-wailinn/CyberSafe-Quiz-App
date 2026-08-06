@@ -1,7 +1,6 @@
 package com.example.cybersafequiz.ui.quiz
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,9 +30,10 @@ fun QuizScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center
+            .padding(24.dp)
     ) {
+        Spacer(modifier = Modifier.height(40.dp))
+
         Text(
             text = "Question ${viewModel.currentQuestionIndex + 1} of ${viewModel.questions.size}",
             style = MaterialTheme.typography.titleMedium
@@ -49,6 +49,7 @@ fun QuizScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         question.options.forEachIndexed { index, option ->
+
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -78,6 +79,27 @@ fun QuizScreen(
             }
         }
 
+        if (viewModel.answerSubmitted) {
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = if (viewModel.isCurrentAnswerCorrect == true) {
+                    "Correct!"
+                } else {
+                    "Incorrect"
+                },
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = question.explanation,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
@@ -92,12 +114,13 @@ fun QuizScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = if (
-                    viewModel.currentQuestionIndex == viewModel.questions.lastIndex
-                ) {
-                    "Finish Quiz"
-                } else {
-                    "Next Question"
+                text = when {
+                    !viewModel.answerSubmitted -> "Submit Answer"
+
+                    viewModel.currentQuestionIndex ==
+                            viewModel.questions.lastIndex -> "Finish Quiz"
+
+                    else -> "Next Question"
                 }
             )
         }

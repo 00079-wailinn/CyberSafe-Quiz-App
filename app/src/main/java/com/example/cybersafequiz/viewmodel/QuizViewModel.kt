@@ -1,6 +1,7 @@
 package com.example.cybersafequiz.viewmodel
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -13,13 +14,19 @@ class QuizViewModel : ViewModel() {
 
     val questions: List<Question> = repository.getQuestions()
 
-    var currentQuestionIndex by mutableStateOf(0)
+    var currentQuestionIndex by mutableIntStateOf(0)
         private set
 
-    var score by mutableStateOf(0)
+    var score by mutableIntStateOf(0)
         private set
 
     var selectedAnswerIndex by mutableStateOf<Int?>(null)
+        private set
+
+    var answerSubmitted by mutableStateOf(false)
+        private set
+
+    var isCurrentAnswerCorrect by mutableStateOf<Boolean?>(null)
         private set
 
     var quizFinished by mutableStateOf(false)
@@ -29,28 +36,57 @@ class QuizViewModel : ViewModel() {
         get() = questions[currentQuestionIndex]
 
     fun selectAnswer(index: Int) {
-        selectedAnswerIndex = index
+        if (!answerSubmitted) {
+            selectedAnswerIndex = index
+        }
     }
 
     fun submitAnswer() {
+
         val selectedIndex = selectedAnswerIndex ?: return
 
-        if (selectedIndex == currentQuestion.correctAnswerIndex) {
-            score++
+        if (!answerSubmitted) {
+
+            isCurrentAnswerCorrect =
+                selectedIndex == currentQuestion.correctAnswerIndex
+
+            if (isCurrentAnswerCorrect == true) {
+                score++
+            }
+
+            answerSubmitted = true
+
+        } else {
+
+            moveToNextQuestion()
+
         }
+    }
+
+    private fun moveToNextQuestion() {
 
         if (currentQuestionIndex < questions.lastIndex) {
+
             currentQuestionIndex++
+
             selectedAnswerIndex = null
+            answerSubmitted = false
+            isCurrentAnswerCorrect = null
+
         } else {
+
             quizFinished = true
+
         }
     }
 
     fun resetQuiz() {
+
         currentQuestionIndex = 0
         score = 0
         selectedAnswerIndex = null
+        answerSubmitted = false
+        isCurrentAnswerCorrect = null
         quizFinished = false
     }
 }
