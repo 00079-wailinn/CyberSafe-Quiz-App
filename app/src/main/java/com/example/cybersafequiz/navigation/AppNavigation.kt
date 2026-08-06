@@ -10,6 +10,8 @@ import com.example.cybersafequiz.ui.quiz.QuizScreen
 import com.example.cybersafequiz.ui.settings.SettingsScreen
 import com.example.cybersafequiz.ui.statistics.StatisticsScreen
 import com.example.cybersafequiz.viewmodel.QuizViewModel
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 
 @Composable
 fun AppNavigation() {
@@ -50,9 +52,18 @@ fun AppNavigation() {
         }
 
         composable(Screen.Statistics.route) {
+
+            val quizHistory by quizViewModel.quizHistory.collectAsState(
+                initial = emptyList()
+            )
+
             StatisticsScreen(
                 score = quizViewModel.score,
                 totalQuestions = quizViewModel.questions.size,
+                quizHistory = quizHistory,
+                onClearHistory = {
+                    quizViewModel.clearQuizHistory()
+                },
                 onBackHome = {
                     quizViewModel.resetQuiz()
 

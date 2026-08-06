@@ -11,16 +11,18 @@ import com.example.cybersafequiz.data.database.AppDatabase
 import com.example.cybersafequiz.data.database.QuizResult
 import com.example.cybersafequiz.data.repository.QuizRepository
 import com.example.cybersafequiz.model.Question
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
-class QuizViewModel(
-    application: Application
-) : AndroidViewModel(application) {
+class QuizViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = QuizRepository()
 
     private val quizResultDao =
         AppDatabase.getDatabase(application).quizResultDao()
+
+    val quizHistory: Flow<List<QuizResult>> =
+        quizResultDao.getAllResults()
 
     val questions: List<Question> = repository.getQuestions()
 
@@ -52,30 +54,32 @@ class QuizViewModel(
     }
 
     fun submitAnswer() {
-        val selectedIndex = selectedAnswerIndex ?: return
+        val selected = selectedAnswerIndex ?: return
 
         if (!answerSubmitted) {
+
             isCurrentAnswerCorrect =
-                selectedIndex == currentQuestion.correctAnswerIndex
+                selected == currentQuestion.correctAnswerIndex
 
             if (isCurrentAnswerCorrect == true) {
                 score++
             }
 
             answerSubmitted = true
-        } else {
-            moveToNextQuestion()
-        }
-    }
 
-    private fun moveToNextQuestion() {
-        if (currentQuestionIndex < questions.lastIndex) {
-            currentQuestionIndex++
-            selectedAnswerIndex = null
-            answerSubmitted = false
-            isCurrentAnswerCorrect = null
         } else {
-            quizFinished = true
+
+            if (currentQuestionIndex < questions.lastIndex) {
+
+                currentQuestionIndex++
+                selectedAnswerIndex = null
+                answerSubmitted = false
+                isCurrentAnswerCorrect = null
+
+            } else {
+
+                quizFinished = true
+            }
         }
     }
 
@@ -87,6 +91,12 @@ class QuizViewModel(
                     totalQuestions = questions.size
                 )
             )
+        }
+    }
+
+    fun clearQuizHistory() {
+        viewModelScope.launch {
+            quizResultDao.deleteAllResults()
         }
     }
 
