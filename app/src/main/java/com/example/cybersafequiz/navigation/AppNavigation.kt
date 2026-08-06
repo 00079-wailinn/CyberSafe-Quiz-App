@@ -43,6 +43,7 @@ fun AppNavigation() {
             QuizScreen(
                 viewModel = quizViewModel,
                 onFinishQuiz = {
+                    quizViewModel.saveQuizResult()
                     navController.navigate(Screen.Statistics.route)
                 }
             )
