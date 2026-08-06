@@ -13,8 +13,12 @@ import com.example.cybersafequiz.viewmodel.QuizViewModel
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 
+
 @Composable
-fun AppNavigation() {
+fun AppNavigation(
+    darkMode: Boolean,
+    onDarkModeChange: (Boolean) -> Unit
+) {
 
     val navController = rememberNavController()
 
@@ -77,7 +81,10 @@ fun AppNavigation() {
         }
 
         composable(Screen.Settings.route) {
-            SettingsScreen()
+            SettingsScreen(
+                darkMode = darkMode,
+                onDarkModeChange = onDarkModeChange
+            )
         }
     }
 }
